@@ -1,11 +1,19 @@
-async function main(event:any) {
-    console.log('region: ', process.env.REGION);
-    console.log('availability zones: ', process.env.AVAILABILITY_ZONES)
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as cdk from 'aws-cdk-lib';
+import { Construct } from 'constructs';
+import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
+import * as path from 'path'
 
-    return {
-        body: JSON.stringify({message: 'Success'}),
-        statusCode: 200,
+export const createTestLambda = (scope:Construct) => new NodejsFunction(scope, 'test-lambda-function',  {
+    runtime: lambda.Runtime.NODEJS_20_X,
+    memorySize: 1024,
+    timeout: cdk.Duration.seconds(5),
+    handler: 'handler',
+    entry: path.join(__dirname, '/authorizer.ts'),
+    environment: {
+        REGION: cdk.Stack.of(scope).region,
+        AVAILABILITY_ZONES: JSON.stringify(
+            cdk.Stack.of(scope).availabilityZones
+        )
     }
-}
-
-module.exports = {main}
+})

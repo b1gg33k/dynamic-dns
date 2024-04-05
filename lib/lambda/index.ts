@@ -3,8 +3,9 @@ import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as path from 'path'
+import { Bucket } from 'aws-cdk-lib/aws-s3';
 
-export const createTestLambda = (scope:Construct) => new NodejsFunction(scope, 'test-lambda-function',  {
+export const createTestLambda = (scope: Construct, loginBucketName: string) => new NodejsFunction(scope, 'test-lambda-function',  {
     runtime: lambda.Runtime.NODEJS_20_X,
     memorySize: 1024,
     timeout: cdk.Duration.seconds(5),
@@ -14,6 +15,7 @@ export const createTestLambda = (scope:Construct) => new NodejsFunction(scope, '
         REGION: cdk.Stack.of(scope).region,
         AVAILABILITY_ZONES: JSON.stringify(
             cdk.Stack.of(scope).availabilityZones
-        )
+        ),
+        loginBucketName
     }
 })

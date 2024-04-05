@@ -1,8 +1,13 @@
+import * as AWS from "aws-sdk"
+
+type LoginList = Record<string, string>
+
 const handler = async (event: any) => {
     try { 
-        const login = decodeBasicAuth(event.headers["Authorization"])
-        console.log(JSON.stringify(login))
-        if (login.username == "testUsername" && login.password == "testPassword") {
+        const providedLogin = decodeBasicAuth(event.headers["Authorization"])
+        console.log(JSON.stringify(providedLogin))
+        const logins = await getLoginsFromBucket()
+        if (isLoginValid(providedLogin.username, providedLogin.password, logins)) {
             return {
                 body: JSON.stringify({message: "Login successful"}),
                 statusCode: 200,
@@ -23,6 +28,19 @@ const handler = async (event: any) => {
         }
     }
 
+}
+
+const isLoginValid = (username: string, password: string, logins: LoginList) => {
+    if (logins[username] && logins[username] === password) return true
+    else return false 
+}
+
+const getLoginsFromBucket = async () => {
+    const s3 = new AWS.S3()
+    const bucketName = process.env.loginBucketName || ""
+    const parameters = { Bucket: bucketName, Key: "login.json"}
+    const response = await s3.getObject(parameters).promise()
+    return JSON.parse(response.Body?.toString('utf-8') || "").logins as LoginList
 }
 
 const decodeBasicAuth = (basicAuthHeaderValue: string) => {

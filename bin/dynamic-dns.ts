@@ -2,6 +2,7 @@
 import 'source-map-support/register';
 import * as cdk from 'aws-cdk-lib';
 import { DynamicDnsStack } from '../lib/dynamic-dns-stack';
+import { HttpUrlIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 
 const app = new cdk.App();
 new DynamicDnsStack(app, 'DynamicDnsStack', {

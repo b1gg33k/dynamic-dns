@@ -6,7 +6,7 @@ import * as path from 'path'
 import { Bucket } from 'aws-cdk-lib/aws-s3';
 import { IRole } from 'aws-cdk-lib/aws-iam';
 
-export const createTestLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'test-lambda-function',  {
+export const createTestAuthorizerLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'test-authorizer-lambda',  {
     runtime: lambda.Runtime.NODEJS_20_X,
     memorySize: 1024,
     timeout: cdk.Duration.seconds(5),
@@ -20,4 +20,18 @@ export const createTestLambda = (scope: Construct, loginBucketName: string, role
         loginBucketName
     },
     role
+})
+
+export const createTestUpdateLambda = (scope: Construct) => new NodejsFunction(scope, 'test-update-lambda', {
+    runtime: lambda.Runtime.NODEJS_20_X,
+    memorySize: 1024,
+    timeout: cdk.Duration.seconds(5),
+    handler: 'handler',
+    entry: path.join(__dirname, '/update.ts'),
+    environment: {
+        REGION: cdk.Stack.of(scope).region,
+        AVAILABILITY_ZONES: JSON.stringify(
+            cdk.Stack.of(scope).availabilityZones
+        )
+    }
 })

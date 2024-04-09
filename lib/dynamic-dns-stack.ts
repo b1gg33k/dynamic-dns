@@ -1,10 +1,9 @@
 import * as cdk from 'aws-cdk-lib';
-import { aws_s3 as s3 } from 'aws-cdk-lib'
 import { Construct } from 'constructs';
 import { createTestLambda } from './lambda/index';
-import { createLoginS3Bucket } from './bucket';
-import { createBucketAccessRole } from './bucket-access-role';
-import { createBucketKmsKey } from './bucket-kms-key';
+import { createLoginS3Bucket } from './login-bucket/bucket';
+import { createBucketAccessRole } from './login-bucket/bucket-access-role';
+import { createBucketKmsKey } from './login-bucket/bucket-kms-key';
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
 
 export class DynamicDnsStack extends cdk.Stack {

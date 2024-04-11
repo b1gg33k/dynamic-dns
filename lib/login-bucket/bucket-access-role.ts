@@ -23,6 +23,16 @@ const readBucketAccessPolicy = new iam.PolicyDocument({
             "actions": [
                 "s3:GetObject"
             ]
+        }),
+        new iam.PolicyStatement({
+            "sid": "CloudWatchLogStream",
+            "effect": iam.Effect.ALLOW,
+            "resources": ["*"],
+            "actions": [
+                "logs:CreateLogGroup",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+            ]
         })
     ]
 })

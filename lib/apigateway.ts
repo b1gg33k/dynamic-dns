@@ -1,17 +1,24 @@
+import { IdentitySource } from 'aws-cdk-lib/aws-apigateway'
 import {
     CorsHttpMethod,
     HttpApi,
-    HttpMethod
+    HttpMethod,
+    IHttpAuthorizer,
+    IHttpRouteAuthorizer
 } from 'aws-cdk-lib/aws-apigatewayv2'
+import { HttpLambdaAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs'
 import { Construct } from 'constructs'
 
-export const createConfiguredApiGateway = (scope: Construct, updateLambda: NodejsFunction) => {
+export const createConfiguredApiGateway = (scope: Construct, updateLambda: NodejsFunction, authorizerLambda: NodejsFunction) => {
     const apiGateway = createHttpApiGateway(scope)
-    addUpdateRoute(apiGateway, updateLambda)
+    const authorizer = new HttpLambdaAuthorizer('UpdateAuthorizer', authorizerLambda, {
+        identitySource: ["$request.header.Authorization"]
+    })
+    addUpdateRoute(apiGateway, updateLambda, authorizer)
     return apiGateway
-} 
+}
 
 const createHttpApiGateway = (scope: Construct) => new HttpApi(scope, 'DynamicDnsApiGateway', {
     description: 'HTTP API for dynamic DNS',
@@ -29,13 +36,14 @@ const createHttpApiGateway = (scope: Construct) => new HttpApi(scope, 'DynamicDn
     }
 })
 
-const addUpdateRoute = (apiGateway: HttpApi, updateLambda: NodejsFunction) => {
+const addUpdateRoute = (apiGateway: HttpApi, updateLambda: NodejsFunction, authorizer: IHttpRouteAuthorizer) => {
     apiGateway.addRoutes({
         path: '/update',
         methods: [HttpMethod.GET],
         integration: new HttpLambdaIntegration(
             'update-lambda-integration',
             updateLambda
-        )
+        ),
+        authorizer
     })
 }

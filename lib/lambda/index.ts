@@ -6,7 +6,7 @@ import * as path from 'path'
 import { Bucket } from 'aws-cdk-lib/aws-s3';
 import { IRole } from 'aws-cdk-lib/aws-iam';
 
-export const createTestAuthorizerLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'test-authorizer-lambda',  {
+export const createAuthorizerLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'test-authorizer-lambda', {
     runtime: lambda.Runtime.NODEJS_20_X,
     memorySize: 1024,
     timeout: cdk.Duration.seconds(5),

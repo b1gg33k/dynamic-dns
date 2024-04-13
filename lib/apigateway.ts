@@ -1,6 +1,7 @@
 import { IdentitySource } from 'aws-cdk-lib/aws-apigateway'
 import {
     CorsHttpMethod,
+    DomainName,
     HttpApi,
     HttpMethod,
     IHttpAuthorizer,
@@ -8,11 +9,24 @@ import {
 } from 'aws-cdk-lib/aws-apigatewayv2'
 import { HttpLambdaAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
+import { Certificate } from 'aws-cdk-lib/aws-certificatemanager'
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs'
 import { Construct } from 'constructs'
 
-export const createConfiguredApiGateway = (scope: Construct, updateLambda: NodejsFunction, authorizerLambda: NodejsFunction) => {
-    const apiGateway = createHttpApiGateway(scope)
+type ConfiguredApiGatewayProps = {
+    scope: Construct,
+    updateLambda: NodejsFunction,
+    authorizerLambda: NodejsFunction,
+    certificate: Certificate
+}
+
+export const createConfiguredApiGateway = (props: ConfiguredApiGatewayProps) => {
+    const { scope, updateLambda, authorizerLambda, certificate } = props
+    const apiDomainName = new DomainName(scope, "DynamicDNSApiDomainName", {
+        domainName: "dns.b1gg33k.com",
+        certificate
+    })
+    const apiGateway = createHttpApiGateway(scope, apiDomainName)
     const authorizer = new HttpLambdaAuthorizer('UpdateAuthorizer', authorizerLambda, {
         identitySource: ["$request.header.Authorization"]
     })
@@ -20,7 +34,7 @@ export const createConfiguredApiGateway = (scope: Construct, updateLambda: Nodej
     return apiGateway
 }
 
-const createHttpApiGateway = (scope: Construct) => new HttpApi(scope, 'DynamicDnsApiGateway', {
+const createHttpApiGateway = (scope: Construct, domainName: DomainName) => new HttpApi(scope, 'DynamicDnsApiGateway', {
     description: 'HTTP API for dynamic DNS',
     corsPreflight: {
         allowHeaders: [
@@ -33,6 +47,9 @@ const createHttpApiGateway = (scope: Construct) => new HttpApi(scope, 'DynamicDn
             CorsHttpMethod.GET
         ],
         allowOrigins: ["*"]
+    },
+    defaultDomainMapping: {
+        domainName
     }
 })
 

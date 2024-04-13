@@ -8,6 +8,7 @@ import { createLoginS3Bucket } from './login-bucket/bucket';
 import { createBucketAccessRole } from './login-bucket/bucket-access-role';
 import { createBucketKmsKey } from './login-bucket/bucket-kms-key';
 import { createConfiguredApiGateway } from './apigateway';
+import { createAcmCertificate } from './acm-certificate';
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
 
 export class DynamicDnsStack extends cdk.Stack {
@@ -17,7 +18,8 @@ export class DynamicDnsStack extends cdk.Stack {
     const loginS3Bucket = createLoginS3Bucket(this, loginBucketKey)
     const bucketAccessRole = createBucketAccessRole(this)
     const updateLambda = createTestUpdateLambda(this)
-    const authLambda = createAuthorizerLambda(this, loginS3Bucket.bucketName, bucketAccessRole)
-    createConfiguredApiGateway(this, updateLambda, authLambda)
+    const authorizerLambda = createAuthorizerLambda(this, loginS3Bucket.bucketName, bucketAccessRole)
+    const certificate = createAcmCertificate(this)
+    createConfiguredApiGateway({ scope: this, updateLambda, authorizerLambda, certificate })
   }
 }

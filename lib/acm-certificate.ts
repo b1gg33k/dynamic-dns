@@ -1,4 +1,3 @@
-import * as cdk from 'aws-cdk-lib'
 import { HostedZone } from 'aws-cdk-lib/aws-route53'
 import { Construct } from 'constructs'
 import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager'

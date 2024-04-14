@@ -9,7 +9,6 @@ import { createBucketAccessRole } from './login-bucket/bucket-access-role';
 import { createBucketKmsKey } from './login-bucket/bucket-kms-key';
 import { createConfiguredApiGateway } from './apigateway';
 import { createAcmCertificate } from './acm-certificate';
-// import * as sqs from 'aws-cdk-lib/aws-sqs';
 
 export class DynamicDnsStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {

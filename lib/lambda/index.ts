@@ -2,8 +2,7 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
-import * as path from 'path'
-import { Bucket } from 'aws-cdk-lib/aws-s3';
+import * as path from 'path';
 import { IRole } from 'aws-cdk-lib/aws-iam';
 
 export const createAuthorizerLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'test-authorizer-lambda', {

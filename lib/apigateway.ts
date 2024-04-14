@@ -1,11 +1,8 @@
-import { IdentitySource } from 'aws-cdk-lib/aws-apigateway'
 import {
     CorsHttpMethod,
     DomainName,
     HttpApi,
-    HttpMethod,
-    IHttpAuthorizer,
-    IHttpRouteAuthorizer
+    HttpMethod, IHttpRouteAuthorizer
 } from 'aws-cdk-lib/aws-apigatewayv2'
 import { HttpLambdaAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'

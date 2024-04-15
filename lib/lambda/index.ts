@@ -21,7 +21,7 @@ export const createAuthorizerLambda = (scope: Construct, loginBucketName: string
     role
 })
 
-export const createTestUpdateLambda = (scope: Construct) => new NodejsFunction(scope, 'DynamicDnsUpdateLambda', {
+export const createUpdateLambda = (scope: Construct) => new NodejsFunction(scope, 'DynamicDnsUpdateLambda', {
     runtime: lambda.Runtime.NODEJS_20_X,
     memorySize: 1024,
     timeout: cdk.Duration.seconds(5),

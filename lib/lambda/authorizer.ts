@@ -7,21 +7,6 @@ import * as AWS from "aws-sdk"
 
 type LoginList = Record<string, string>
 
-const createApiPolicyDocument = (allow: boolean, methodArn: string) => new PolicyDocument({
-    statements: [
-        new PolicyStatement({
-            "sid": "ApiInvoke",
-            "effect": allow ? Effect.ALLOW : Effect.DENY,
-            "resources": [
-                methodArn
-            ],
-            "actions": [
-                "execute-api:Invoke"
-            ]
-        })
-    ]
-})
-
 const handler = async (event: any) => {
     try {
         const authHeader = event.headers["Authorization"] || event.headers["authorization"] || ""
@@ -67,5 +52,20 @@ const decodeBasicAuth = (basicAuthHeaderValue: string) => {
         "password": loginCredentials.slice(1).join("")
     }
 }
+
+const createApiPolicyDocument = (allow: boolean, methodArn: string) => new PolicyDocument({
+    statements: [
+        new PolicyStatement({
+            "sid": "ApiInvoke",
+            "effect": allow ? Effect.ALLOW : Effect.DENY,
+            "resources": [
+                methodArn
+            ],
+            "actions": [
+                "execute-api:Invoke"
+            ]
+        })
+    ]
+})
 
 module.exports = { handler }

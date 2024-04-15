@@ -5,7 +5,7 @@ import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as path from 'path';
 import { IRole } from 'aws-cdk-lib/aws-iam';
 
-export const createAuthorizerLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'test-authorizer-lambda', {
+export const createAuthorizerLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'DynamicDnsAuthorizerLambda', {
     runtime: lambda.Runtime.NODEJS_20_X,
     memorySize: 1024,
     timeout: cdk.Duration.seconds(5),
@@ -21,7 +21,7 @@ export const createAuthorizerLambda = (scope: Construct, loginBucketName: string
     role
 })
 
-export const createTestUpdateLambda = (scope: Construct) => new NodejsFunction(scope, 'test-update-lambda', {
+export const createTestUpdateLambda = (scope: Construct) => new NodejsFunction(scope, 'DynamicDnsUpdateLambda', {
     runtime: lambda.Runtime.NODEJS_20_X,
     memorySize: 1024,
     timeout: cdk.Duration.seconds(5),

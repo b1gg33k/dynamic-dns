@@ -53,7 +53,7 @@ const createHttpApiGateway = (scope: Construct, domainName: DomainName) => new H
 const addUpdateRoute = (apiGateway: HttpApi, updateLambda: NodejsFunction, authorizer: IHttpRouteAuthorizer) => {
     apiGateway.addRoutes({
         path: '/update',
-        methods: [HttpMethod.GET],
+        methods: [HttpMethod.POST],
         integration: new HttpLambdaIntegration(
             'update-lambda-integration',
             updateLambda

@@ -46,7 +46,7 @@ const addRoute53ListHostedZonesPolicy = (lambda: NodejsFunction) => {
         "sid": "Route53ListZones",
         "effect": iam.Effect.ALLOW,
         "resources": [
-            "arn:aws:route53:::hostedzone"
+            "*"
         ],
         actions: [
             "route53:ListHostedZones"

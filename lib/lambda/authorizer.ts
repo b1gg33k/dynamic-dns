@@ -3,7 +3,7 @@ import {
     PolicyStatement,
     Effect
 } from "aws-cdk-lib/aws-iam"
-import * as AWS from "aws-sdk"
+import * as aws from "aws-sdk"
 
 type LoginList = Record<string, string>
 
@@ -31,7 +31,7 @@ const isLoginValid = (username: string, password: string, logins: LoginList) => 
 }
 
 const getLoginsFromBucket = async () => {
-    const s3 = new AWS.S3()
+    const s3 = new aws.S3()
     const bucketName = process.env.loginBucketName || ""
     const parameters = { Bucket: bucketName, Key: "login.json" }
     const response = await s3.getObject(parameters).promise()

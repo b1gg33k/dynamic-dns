@@ -5,7 +5,6 @@ import { Construct } from 'constructs';
 import { NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as path from 'path';
 import { IRole, PolicyStatement } from 'aws-cdk-lib/aws-iam';
-import { IHostedZone } from 'aws-cdk-lib/aws-route53';
 
 export const createAuthorizerLambda = (scope: Construct, loginBucketName: string, role: IRole) => new NodejsFunction(scope, 'DynamicDnsAuthorizerLambda', {
     runtime: lambda.Runtime.NODEJS_20_X,
@@ -23,7 +22,7 @@ export const createAuthorizerLambda = (scope: Construct, loginBucketName: string
     role
 })
 
-export const createUpdateLambda = (scope: Construct, hostedZone: IHostedZone) => {
+export const createUpdateLambda = (scope: Construct) => {
     const updateLambda = new NodejsFunction(scope, 'DynamicDnsUpdateLambda', {
         runtime: lambda.Runtime.NODEJS_20_X,
         memorySize: 1024,
@@ -34,20 +33,34 @@ export const createUpdateLambda = (scope: Construct, hostedZone: IHostedZone) =>
             REGION: cdk.Stack.of(scope).region,
             AVAILABILITY_ZONES: JSON.stringify(
                 cdk.Stack.of(scope).availabilityZones
-            ),
-            hostedZoneId: hostedZone.hostedZoneId,
+            )
         }
     })
-    addRoute53RecordsPolicy(updateLambda, hostedZone)
+    addRoute53ListHostedZonesPolicy(updateLambda)
+    addRoute53RecordsPolicy(updateLambda)
     return updateLambda
 }
 
-const addRoute53RecordsPolicy = (lambda: NodejsFunction, hostedZone: IHostedZone) => {
+const addRoute53ListHostedZonesPolicy = (lambda: NodejsFunction) => {
+    const policy = new PolicyStatement({
+        "sid": "Route53ListZones",
+        "effect": iam.Effect.ALLOW,
+        "resources": [
+            "arn:aws:route53:::hostedzone"
+        ],
+        actions: [
+            "route53:ListHostedZones"
+        ]
+    })
+    lambda.addToRolePolicy(policy)
+}
+
+const addRoute53RecordsPolicy = (lambda: NodejsFunction) => {
     const policy = new PolicyStatement({
         "sid": "Route53Records",
         "effect": iam.Effect.ALLOW,
         "resources": [
-            `arn:aws:route53:::hostedzone/${hostedZone.hostedZoneId}`
+            "arn:aws:route53:::hostedzone/*"
         ],
         "actions": [
             "route53:ListResourceRecordSetsCommand",

@@ -20,7 +20,7 @@ export class DynamicDnsStack extends cdk.Stack {
     const authorizerLambda = createAuthorizerLambda(this, loginS3Bucket.bucketName, bucketAccessRole)
     const hostedZone = HostedZone.fromHostedZoneId(this, "B1gg33kHostedZone", "ZTVT4ED07MH6P")
     const certificate = createAcmCertificate(this, hostedZone)
-    const updateLambda = createUpdateLambda(this, hostedZone)
+    const updateLambda = createUpdateLambda(this)
     createConfiguredApiGateway({ scope: this, updateLambda, authorizerLambda, certificate })
   }
 }

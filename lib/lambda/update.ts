@@ -24,11 +24,14 @@ const handler = async (event: any) => {
 const parseDomainName = (domainName: string) => {
     const labels = domainName.split(".")
     if (labels.length != 3) throw new Error("Malformatted domain name")
+    const hostedZoneName = addDotToEndOfDomainName(`${labels[1]}.${labels[2]}`)
     return {
         "subdomain": labels[0],
-        "hostedZoneName": `${labels[1]}.${labels[2]}.`
+        hostedZoneName
     }
 }
+
+const addDotToEndOfDomainName = (domainName: string) => domainName.replace(/(\.$)|((?=[^\.])$)/, ".")
 
 const getHostedZoneFromName = async (name: string) => {
     const route53 = new aws.Route53()

@@ -1,11 +1,19 @@
+import { HostedZone } from "aws-cdk-lib/aws-route53"
 import * as aws from "aws-sdk"
+import { ResourceRecordSet, ResourceRecordSets } from "aws-sdk/clients/route53"
+
+type DomainName = {
+    recordName: string,
+    subdomain: string,
+    hostedZoneName: string
+}
 
 const handler = async (event: any) => {
     try {
         const fqdn = getFqdnFromRequest(event)
         console.log(`FQDN: ${fqdn}`)
         console.log(`Source IP: ${event['requestContext']['http']['sourceIp']}`)
-        const domainNameElements = parseDomainName(fqdn)
+        const domainNameElements = parseFqdn(fqdn)
         const hostedZone = await getHostedZoneFromName(domainNameElements.hostedZoneName)
         return {
             body: JSON.stringify({ message: `Successfully retrieved hosted zone ${hostedZone.Name}` }),
@@ -25,14 +33,16 @@ const getFqdnFromRequest = (event: any) => {
     else throw new Error("FQDN missing from query parameters")
 }
 
-const parseDomainName = (domainName: string) => {
-    const labels = domainName.split(".")
+const parseFqdn = (fqdn: string) => {
+    const labels = fqdn.split(".")
     if (labels.length < 3) throw new Error("Malformatted domain name")
     const hostedZoneName = `${labels[1]}.${labels[2]}.`
+    const recordName = `${labels[0]}.${hostedZoneName}`
     return {
         "subdomain": labels[0],
-        hostedZoneName
-    }
+        hostedZoneName,
+        recordName
+    } as DomainName
 }
 
 const getHostedZoneFromName = async (name: string) => {

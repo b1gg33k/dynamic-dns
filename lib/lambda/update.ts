@@ -2,11 +2,10 @@ import * as aws from "aws-sdk"
 
 const handler = async (event: any) => {
     try {
-        const body = JSON.parse(event.body)
-        if (body.domainName) console.log(`FQDN: ${body.domainName}`)
-        else throw new Error("Domain name missing from body")
+        const fqdn = getFqdnFromRequest(event)
+        console.log(`FQDN: ${fqdn}`)
         console.log(`Source IP: ${event['requestContext']['http']['sourceIp']}`)
-        const domainNameElements = parseDomainName(body.domainName)
+        const domainNameElements = parseDomainName(fqdn)
         const hostedZone = await getHostedZoneFromName(domainNameElements.hostedZoneName)
         return {
             body: JSON.stringify({ message: `Successfully retrieved hosted zone ${hostedZone.Name}` }),
@@ -21,10 +20,16 @@ const handler = async (event: any) => {
     }
 }
 
+const getFqdnFromRequest = (event: any) => {
+    if (event["queryStringParameters"]["fqdn"]) return event["queryStringParameters"]["fqdn"]
+    else throw new Error("FQDN missing from query parameters")
+}
+
 const parseDomainName = (domainName: string) => {
     const labels = domainName.split(".")
     if (labels.length != 3) throw new Error("Malformatted domain name")
     const hostedZoneName = addDotToEndOfDomainName(`${labels[1]}.${labels[2]}`)
+    console.log(`Formatted domain name: ${hostedZoneName}`)
     return {
         "subdomain": labels[0],
         hostedZoneName

@@ -10,13 +10,18 @@ type DomainName = {
 const handler = async (event: any) => {
     try {
         const fqdn = getFqdnFromRequest(event)
+        const sourceIp = event['requestContext']['http']['sourceIp']
         console.log(`FQDN: ${fqdn}`)
-        console.log(`Source IP: ${event['requestContext']['http']['sourceIp']}`)
-        const domainNameElements = parseFqdn(fqdn)
-        const hostedZone = await getHostedZoneFromName(domainNameElements.hostedZoneName)
-        const recordValue = await getRecordValueFromHostedZone(hostedZone, domainNameElements.recordName)
+        console.log(`Source IP: ${sourceIp}`)
+        const { recordName, hostedZoneName } = parseFqdn(fqdn)
+        const hostedZone = await getHostedZoneFromName(hostedZoneName)
+        const recordValue = await getRecordValueFromHostedZone(hostedZone, recordName)
+        console.log(`Previous record IP: ${recordValue}`)
+        if (recordValue != sourceIp) {
+            updateRecordWithNewIp(hostedZone, hostedZoneName, sourceIp)
+        }
         return {
-            body: JSON.stringify({ message: `Successfully retrieved record of value ${recordValue}` }),
+            body: JSON.stringify({ message: `Successfully updated record ${recordName}` }),
             statusCode: 200,
         }
     } catch (error: any) {
@@ -37,7 +42,7 @@ const parseFqdn = (fqdn: string) => {
     const labels = fqdn.split(".")
     if (labels.length < 3) throw new Error("Malformatted domain name")
     const hostedZoneName = `${labels[1]}.${labels[2]}.`
-    const recordName = `${labels[0]}.${hostedZoneName}`
+    const recordName = `${labels[0]}.${labels[1]}.${labels[2]}`
     return {
         "subdomain": labels[0],
         hostedZoneName,
@@ -60,16 +65,37 @@ const getRecordValueFromHostedZone = async (hostedZone: aws.Route53.HostedZone, 
     const response = await route53.listResourceRecordSets({
         HostedZoneId: hostedZone.Id
     }).promise()
-    console.log(`RR sets: ${JSON.stringify(response.ResourceRecordSets)}`)
     return getRecordValueFromRecordSets(recordName, response.ResourceRecordSets)
 }
 
 const getRecordValueFromRecordSets = (recordToFind: string, set: ResourceRecordSets) => {
-    const recordSet = set.find(record => record.Name == recordToFind)
+    const recordSet = set.find(record => record.Name == `${recordToFind}.`)
     if (!recordSet) throw new Error("No resource record set for specified domain name")
     const record = recordSet.ResourceRecords?.[0]
     if (!record) throw new Error("No resource record for specified domain name")
     else return record.Value
+}
+
+const updateRecordWithNewIp = async (hostedZone: aws.Route53.HostedZone, recordName: string, ip: string) => {
+    const params = {
+        ChangeBatch: {
+            Changes: [
+                {
+                    Action: "UPSERT",
+                    ResourceRecordSet: {
+                        Name: recordName,
+                        ResourceRecords: [
+                            { Value: ip }
+                        ],
+                        TTL: 60,
+                        Type: "A"
+                    }
+                }
+            ]
+        },
+        HostedZoneId: hostedZone.Id
+    }
+    //return await new aws.Route53().changeResourceRecordSets(params).promise()
 }
 
 module.exports = { handler }

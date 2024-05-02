@@ -1,5 +1,5 @@
 import * as aws from "aws-sdk"
-import { ResourceRecordSet, ResourceRecordSets } from "aws-sdk/clients/route53"
+import { ResourceRecordSets } from "aws-sdk/clients/route53"
 
 type DomainName = {
     recordName: string,
@@ -18,7 +18,7 @@ const handler = async (event: any) => {
         const recordValue = await getRecordValueFromHostedZone(hostedZone, recordName)
         console.log(`Previous record IP: ${recordValue}`)
         if (recordValue != sourceIp) {
-            updateRecordWithNewIp(hostedZone, hostedZoneName, sourceIp)
+            updateRecordWithNewIp(hostedZone, recordName, sourceIp)
         }
         return {
             body: JSON.stringify({ message: `Successfully updated record ${recordName}` }),
@@ -95,7 +95,7 @@ const updateRecordWithNewIp = async (hostedZone: aws.Route53.HostedZone, recordN
         },
         HostedZoneId: hostedZone.Id
     }
-    //return await new aws.Route53().changeResourceRecordSets(params).promise()
+    return await new aws.Route53().changeResourceRecordSets(params).promise()
 }
 
 module.exports = { handler }
